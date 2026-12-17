@@ -1,0 +1,2177 @@
+<!DOCTYPE html>
+<html lang="bg" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FoodPoint — Админ панел</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --border: #e5e9f0;
+      --border-strong: #d5dce6;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --sidebar-bg: #111318;
+      --sidebar-surface: #1a1d24;
+      --sidebar-border: #262a33;
+      --sidebar-text: #a1a7b3;
+      --sidebar-text-active: #ffffff;
+
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --accent-soft: rgba(249, 115, 22, 0.12);
+
+      --new-bg: #fef3c7;
+      --new-text: #b45309;
+      --new-dot: #f59e0b;
+
+      --prep-bg: #dbeafe;
+      --prep-text: #1d4ed8;
+      --prep-dot: #3b82f6;
+
+      --done-bg: #d1fae5;
+      --done-text: #047857;
+      --done-dot: #10b981;
+
+      --cancel-bg: #fee2e2;
+      --cancel-text: #b91c1c;
+      --cancel-dot: #ef4444;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 6px 20px -4px rgba(15, 23, 42, 0.07), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.22);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --sidebar-w: 256px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0c0e12;
+      --surface: #14171f;
+      --surface-alt: #1a1e28;
+      --surface-hover: #202532;
+      --border: #252b38;
+      --border-strong: #323a4c;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #8b95a7;
+
+      --sidebar-bg: #090b0e;
+      --sidebar-surface: #14171f;
+      --sidebar-border: #1e232e;
+
+      --new-bg: rgba(245, 158, 11, 0.16);
+      --new-text: #fbbf24;
+      --prep-bg: rgba(59, 130, 246, 0.16);
+      --prep-text: #60a5fa;
+      --done-bg: rgba(16, 185, 129, 0.16);
+      --done-text: #34d399;
+      --cancel-bg: rgba(239, 68, 68, 0.16);
+      --cancel-text: #f87171;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 24px -6px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* App Layout */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--sidebar-border);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      z-index: 40;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 10px 22px;
+      text-decoration: none;
+      color: #fff;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fb923c, #ea580c);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 8px 18px -4px rgba(249, 115, 22, 0.55);
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 11px;
+      color: var(--sidebar-text);
+      font-weight: 500;
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #6b7280;
+      padding: 12px 12px 8px;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--sidebar-text);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      text-decoration: none;
+      transition: all 0.16s ease;
+    }
+
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .nav-item:hover {
+      background: var(--sidebar-surface);
+      color: #e5e7eb;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(249, 115, 22, 0.2), rgba(249, 115, 22, 0.06));
+      border-color: rgba(249, 115, 22, 0.28);
+      color: #fff;
+    }
+
+    .nav-item.active svg {
+      color: #fb923c;
+      opacity: 1;
+    }
+
+    .nav-count {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #232732;
+      color: #cbd5e1;
+    }
+
+    .nav-item.active .nav-count {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .nav-count.warn {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--sidebar-border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--sidebar-surface);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
+      animation: pulse 2s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+      70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 35;
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .page-title h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .page-title p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+      text-decoration: none;
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-icon {
+      width: 38px;
+      padding: 0;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #fb923c, #ea580c);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 12px -2px rgba(249, 115, 22, 0.45);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #f97316, #c2410c);
+      border-color: transparent;
+      transform: translateY(-1px);
+    }
+
+    .btn-danger-ghost {
+      color: var(--cancel-text);
+    }
+
+    .btn-danger-ghost:hover {
+      background: var(--cancel-bg);
+      border-color: transparent;
+    }
+
+    .spin {
+      animation: spin 0.55s ease;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Workspace Container */
+    .content {
+      padding: 24px 28px 40px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* KPI Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .stat-meta span {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .stat-meta strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .stat-meta small {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .stat-icon.orange { background: var(--accent-soft); color: var(--accent); }
+    .stat-icon.amber { background: var(--new-bg); color: var(--new-text); }
+    .stat-icon.green { background: var(--done-bg); color: var(--done-text); }
+    .stat-icon.blue { background: var(--prep-bg); color: var(--prep-text); }
+
+    /* Status Breakdown Strip */
+    .breakdown-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .breakdown-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .breakdown-top strong {
+      font-weight: 600;
+    }
+
+    .breakdown-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--surface-hover);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .progress-seg {
+      height: 100%;
+      transition: width 0.35s ease;
+    }
+
+    /* Panel (Toolbar + Orders) */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .toolbar {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .pill.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: var(--surface);
+    }
+
+    .pill-num {
+      font-size: 11px;
+      opacity: 0.78;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      width: 260px;
+      max-width: 100%;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-box input {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px 0 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      background: var(--surface);
+    }
+
+    .view-switch {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+    }
+
+    .view-btn {
+      width: 32px;
+      height: 30px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .view-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Table View */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      min-width: 820px;
+    }
+
+    thead th {
+      padding: 12px 18px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.14s ease;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--surface-hover);
+    }
+
+    tbody td {
+      padding: 14px 18px;
+      font-size: 13.5px;
+      vertical-align: middle;
+    }
+
+    .order-id {
+      font-weight: 700;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .order-date {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .customer-cell {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .customer-name {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .customer-note-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 3px;
+      font-size: 11.5px;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .contact-phone {
+      color: var(--text);
+      font-weight: 500;
+      text-decoration: none;
+      font-size: 13px;
+    }
+
+    .contact-phone:hover {
+      color: var(--accent);
+    }
+
+    .contact-address {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--text-muted);
+      max-width: 220px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .items-preview {
+      max-width: 250px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .price-text {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    /* Status Select Badge */
+    .status-select {
+      appearance: none;
+      -webkit-appearance: none;
+      height: 30px;
+      padding: 0 26px 0 11px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+      background-repeat: no-repeat;
+      background-position: right 9px center;
+      background-size: 12px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+      transition: transform 0.12s, box-shadow 0.15s;
+    }
+
+    .status-select:focus {
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .status-select.status-new {
+      background-color: var(--new-bg);
+      color: var(--new-text);
+    }
+    .status-select.status-preparing {
+      background-color: var(--prep-bg);
+      color: var(--prep-text);
+    }
+    .status-select.status-completed {
+      background-color: var(--done-bg);
+      color: var(--done-text);
+    }
+    .status-select.status-cancelled {
+      background-color: var(--cancel-bg);
+      color: var(--cancel-text);
+    }
+
+    .status-select option {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .action-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .action-btn:hover {
+      background: var(--surface-alt);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .action-btn.delete:hover {
+      background: var(--cancel-bg);
+      border-color: transparent;
+      color: var(--cancel-text);
+    }
+
+    /* Card Grid View */
+    .cards-grid {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .order-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
+    }
+
+    .order-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+      background: var(--surface);
+    }
+
+    .order-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .order-card-items {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .order-card-foot {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      padding: 64px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .empty-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+    }
+
+    .empty-state h3 {
+      margin: 4px 0 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      max-width: 360px;
+      line-height: 1.5;
+    }
+
+    /* Drawer / Modal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(460px, 100vw);
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      z-index: 70;
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drawer-header h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .drawer-header p {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .drawer-body {
+      padding: 22px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .detail-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .detail-box h4 {
+      margin: 0 0 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+      font-size: 13.5px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .detail-row span:first-child {
+      color: var(--text-muted);
+    }
+
+    .detail-row span:last-child, .detail-row a {
+      font-weight: 600;
+      text-align: right;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .detail-total {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(249, 115, 22, 0.25);
+    }
+
+    .detail-total span {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .detail-total strong {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .drawer-footer {
+      padding: 16px 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .drawer-footer .btn {
+      flex: 1;
+    }
+
+    /* Confirm Modal */
+    .modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -46%) scale(0.96);
+      width: min(400px, calc(100vw - 32px));
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .modal h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .modal p {
+      margin: 0 0 20px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-danger {
+      background: #ef4444;
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
+      border-color: transparent;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 90;
+      pointer-events: none;
+    }
+
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #111827;
+      color: #f9fafb;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 30px -6px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      animation: toastIn 0.25s ease;
+    }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      flex-shrink: 0;
+    }
+
+    .toast.warn .toast-dot { background: #f59e0b; }
+    .toast.error .toast-dot { background: #ef4444; }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive */
+    @media (max-width: 1180px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 960px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .sidebar-backdrop.open {
+        display: block;
+      }
+      .main {
+        margin-left: 0;
+      }
+      .menu-toggle {
+        display: grid;
+      }
+      .topbar, .content {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .search-box {
+        width: 100%;
+      }
+      .toolbar-right {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      .btn .btn-label-hide-sm {
+        display: none;
+      }
+    }
+
+    /* Print receipt */
+    @media print {
+      body * { visibility: hidden; }
+      .drawer, .drawer * { visibility: visible; }
+      .drawer {
+        position: static;
+        transform: none;
+        width: 100%;
+        box-shadow: none;
+        border: none;
+      }
+      .drawer-footer, .action-btn { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <a href="index.html" class="brand">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2c.5 3.5 4 5 4 9a4 4 0 0 1-8 0c0-2 .9-3.6 2-5-.2 2 .8 3 1.5 3.5.3-2.5-.2-5.2.5-7.5z"/>
+            <path d="M5 17a7 7 0 0 0 14 0"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <strong>FoodPoint</strong>
+          <span>Админ панел</span>
+        </div>
+      </a>
+
+      <div class="nav-label">Поръчки</div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-nav-filter="all">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>
+          </svg>
+          Всички поръчки
+          <span class="nav-count tabular" id="navAllCount">0</span>
+        </button>
+
+        <button class="nav-item" data-nav-filter="new">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+          </svg>
+          Нови
+          <span class="nav-count warn tabular" id="navNewCount">0</span>
+        </button>
+
+        <button class="nav-item" data-nav-filter="preparing">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v3M5.6 5.6l2.1 2.1M18.4 5.6l-2.1 2.1M4 13h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-3z"/>
+          </svg>
+          В подготовка
+          <span class="nav-count tabular" id="navPrepCount">0</span>
+        </button>
+
+        <button class="nav-item" data-nav-filter="completed">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+          Изпълнени
+          <span class="nav-count tabular" id="navDoneCount">0</span>
+        </button>
+
+        <button class="nav-item" data-nav-filter="cancelled">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/>
+          </svg>
+          Отказани
+          <span class="nav-count tabular" id="navCancelCount">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="index.html" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+          Към сайта
+        </a>
+        <div class="live-badge">
+          <span class="pulse-dot"></span>
+          <span>Локален режим · Активен</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Main -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" aria-label="Отвори меню">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M3 6h18M3 12h18M3 18h18"/>
+            </svg>
+          </button>
+          <div class="page-title">
+            <h1>Управление на поръчки</h1>
+            <p id="lastUpdated">Готов за работа</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="btn btn-icon" id="themeToggle" title="Светла / тъмна тема" aria-label="Смени тема">
+            <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+
+          <button class="btn" id="refreshBtn" title="Обнови поръчките">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+            </svg>
+            <span class="btn-label-hide-sm">Обнови</span>
+          </button>
+
+          <button class="btn" id="exportBtn" title="Изтегли като CSV (Excel)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span class="btn-label-hide-sm">Експорт</span>
+          </button>
+
+          <button class="btn btn-primary" id="addDemoBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>Тестова поръчка</span>
+          </button>
+
+          <button class="btn btn-danger-ghost btn-icon" id="clearAllBtn" title="Изчисти всички поръчки" aria-label="Изчисти всички">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- KPI Cards -->
+        <section class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-meta">
+              <span>Общо поръчки</span>
+              <strong class="tabular" id="statTotal">0</strong>
+              <small id="statTotalSub">Без отказани: 0</small>
+            </div>
+            <div class="stat-icon orange">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-meta">
+              <span>Нови / Чакащи</span>
+              <strong class="tabular" id="statNew">0</strong>
+              <small id="statPrepSub">В подготовка: 0</small>
+            </div>
+            <div class="stat-icon amber">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-meta">
+              <span>Изпълнени</span>
+              <strong class="tabular" id="statDone">0</strong>
+              <small id="statDoneSub">0% успеваемост</small>
+            </div>
+            <div class="stat-icon green">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-meta">
+              <span>Общ оборот</span>
+              <strong class="tabular" id="statRevenue">0.00 €</strong>
+              <small id="statAvgSub">Средна поръчка: 0.00 €</small>
+            </div>
+            <div class="stat-icon blue">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- Progress Breakdown -->
+        <section class="breakdown-card">
+          <div class="breakdown-top">
+            <strong>Разпределение по статуси</strong>
+            <div class="breakdown-legend">
+              <span><i class="legend-dot" style="background: var(--new-dot)"></i>Нови</span>
+              <span><i class="legend-dot" style="background: var(--prep-dot)"></i>В подготовка</span>
+              <span><i class="legend-dot" style="background: var(--done-dot)"></i>Изпълнени</span>
+              <span><i class="legend-dot" style="background: var(--cancel-dot)"></i>Отказани</span>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-seg" id="barNew" style="width: 0%; background: var(--new-dot)"></div>
+            <div class="progress-seg" id="barPrep" style="width: 0%; background: var(--prep-dot)"></div>
+            <div class="progress-seg" id="barDone" style="width: 0%; background: var(--done-dot)"></div>
+            <div class="progress-seg" id="barCancel" style="width: 0%; background: var(--cancel-dot)"></div>
+          </div>
+        </section>
+
+        <!-- Orders Panel -->
+        <section class="panel">
+          <div class="toolbar">
+            <div class="filter-pills" id="filterPills">
+              <button class="pill active" data-filter="all">Всички <span class="pill-num tabular" id="pillAll">0</span></button>
+              <button class="pill" data-filter="new">Нови <span class="pill-num tabular" id="pillNew">0</span></button>
+              <button class="pill" data-filter="preparing">В подготовка <span class="pill-num tabular" id="pillPrep">0</span></button>
+              <button class="pill" data-filter="completed">Изпълнени <span class="pill-num tabular" id="pillDone">0</span></button>
+              <button class="pill" data-filter="cancelled">Отказани <span class="pill-num tabular" id="pillCancel">0</span></button>
+            </div>
+
+            <div class="toolbar-right">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input type="text" id="searchInput" placeholder="Търси име, телефон, адрес...">
+              </div>
+
+              <div class="view-switch">
+                <button class="view-btn active" id="viewTableBtn" title="Табличен изглед" aria-label="Таблица">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M3 6h18M3 12h18M3 18h18"/>
+                  </svg>
+                </button>
+                <button class="view-btn" id="viewCardBtn" title="Изглед с карти" aria-label="Карти">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="ordersContainer"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Details Slide-over Drawer -->
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer" id="detailDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h2 id="drawerTitle">Поръчка #1001</h2>
+        <p id="drawerDate">—</p>
+      </div>
+      <button class="action-btn" id="closeDrawerBtn" aria-label="Затвори">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-body" id="drawerBody"></div>
+
+    <div class="drawer-footer">
+      <button class="btn" id="printReceiptBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
+        </svg>
+        Печат на бон
+      </button>
+      <button class="btn btn-danger-ghost" id="drawerDeleteBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+        </svg>
+        Изтрий
+      </button>
+    </div>
+  </aside>
+
+  <!-- Confirm Modal -->
+  <div class="modal" id="confirmModal" role="dialog" aria-modal="true">
+    <h3 id="modalTitle">Потвърждение</h3>
+    <p id="modalText">Сигурни ли сте?</p>
+    <div class="modal-actions">
+      <button class="btn" id="modalCancelBtn">Отказ</button>
+      <button class="btn btn-danger" id="modalConfirmBtn">Изтрий</button>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const STORAGE_KEY = 'foodpoint_orders';
+    const THEME_KEY = 'foodpoint_admin_theme';
+
+    const STATUS_LABELS = {
+      new: 'Нова',
+      preparing: 'В подготовка',
+      completed: 'Изпълнена',
+      cancelled: 'Отказана'
+    };
+
+    const AVATAR_COLORS = [
+      'linear-gradient(135deg,#f97316,#ea580c)',
+      'linear-gradient(135deg,#3b82f6,#1d4ed8)',
+      'linear-gradient(135deg,#10b981,#047857)',
+      'linear-gradient(135deg,#8b5cf6,#6d28d9)',
+      'linear-gradient(135deg,#ec4899,#be185d)',
+      'linear-gradient(135deg,#06b6d4,#0e7490)'
+    ];
+
+    let currentFilter = 'all';
+    let currentView = 'table';
+    let searchQuery = '';
+    let activeOrderId = null;
+    let pendingConfirmAction = null;
+
+    // Helpers
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getInitials(name) {
+      const parts = String(name || 'К').trim().split(/\s+/);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return parts[0].slice(0, 2).toUpperCase();
+    }
+
+    function getAvatarColor(name) {
+      let hash = 0;
+      const str = String(name || '');
+      for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
+      return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+    }
+
+    function formatItems(items) {
+      if (Array.isArray(items)) {
+        return items.map(it => {
+          if (typeof it === 'object' && it !== null) {
+            const qty = it.qty || it.quantity || 1;
+            return `${qty}x ${it.name || it.title || 'Артикул'}`;
+          }
+          return String(it);
+        }).join(', ');
+      }
+      return String(items || '—');
+    }
+
+    function parsePrice(val) {
+      if (typeof val === 'number' && !isNaN(val)) return val;
+      const cleaned = String(val || '')
+        .replace(/\s+/g, '')
+        .replace(',', '.');
+      const match = cleaned.match(/\d+(\.\d+)?/);
+      return match ? parseFloat(match[0]) : 0;
+    }
+
+    function detectCurrency(orders) {
+      for (const o of orders) {
+        const s = String(o.total || '');
+        if (s.includes('лв')) return 'лв.';
+        if (s.includes('€') || s.includes('EUR')) return '€';
+        if (s.includes('$')) return '$';
+      }
+      return '€';
+    }
+
+    function formatOrderTotal(total, currency) {
+      const s = String(total ?? '').trim();
+      if (!s) return `0.00 ${currency}`;
+      if (/[€$]|лв|EUR|BGN/i.test(s)) return s;
+      const num = parsePrice(s);
+      return `${num.toFixed(2)} ${currency}`;
+    }
+
+    function generateId() {
+      return 'FP-' + Math.floor(1000 + Math.random() * 9000) + '-' + Date.now().toString().slice(-3);
+    }
+
+    function readOrders() {
+      let raw = [];
+      try {
+        raw = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        if (!Array.isArray(raw)) raw = [];
+      } catch {
+        raw = [];
+      }
+
+      let mutated = false;
+      const normalized = raw.map((o, idx) => {
+        const order = { ...o };
+        if (!order.id) {
+          order.id = 'FP-' + (1001 + idx);
+          mutated = true;
+        }
+        if (!order.status || !STATUS_LABELS[order.status]) {
+          order.status = 'new';
+          mutated = true;
+        }
+        if (!order.date) {
+          order.date = new Date().toLocaleString('bg-BG');
+        }
+        return order;
+      });
+
+      if (mutated) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+      }
+      return normalized;
+    }
+
+    function saveOrders(orders) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.innerHTML = `<span class="toast-dot"></span><span>${escapeHtml(msg)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        el.style.transition = 'all 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 2800);
+    }
+
+    // Rendering
+    function renderStatusSelect(order) {
+      const options = Object.entries(STATUS_LABELS)
+        .map(([val, label]) => `<option value="${val}" ${order.status === val ? 'selected' : ''}>${label}</option>`)
+        .join('');
+      return `<select class="status-select status-${escapeHtml(order.status)}" data-status-id="${escapeHtml(order.id)}" aria-label="Статус">${options}</select>`;
+    }
+
+    function render() {
+      const orders = readOrders();
+      const currency = detectCurrency(orders);
+
+      const counts = { all: orders.length, new: 0, preparing: 0, completed: 0, cancelled: 0 };
+      let revenue = 0;
+      let activeCount = 0;
+
+      orders.forEach(o => {
+        counts[o.status] = (counts[o.status] || 0) + 1;
+        if (o.status !== 'cancelled') {
+          revenue += parsePrice(o.total);
+          activeCount++;
+        }
+      });
+
+      // KPI Stats
+      document.getElementById('statTotal').textContent = counts.all;
+      document.getElementById('statTotalSub').textContent = `Активни: ${activeCount}`;
+      document.getElementById('statNew').textContent = counts.new;
+      document.getElementById('statPrepSub').textContent = `В подготовка: ${counts.preparing}`;
+      document.getElementById('statDone').textContent = counts.completed;
+      const rate = activeCount ? Math.round((counts.completed / activeCount) * 100) : 0;
+      document.getElementById('statDoneSub').textContent = `${rate}% завършени`;
+      document.getElementById('statRevenue').textContent = `${revenue.toFixed(2)} ${currency}`;
+      const avg = activeCount ? revenue / activeCount : 0;
+      document.getElementById('statAvgSub').textContent = `Средна поръчка: ${avg.toFixed(2)} ${currency}`;
+
+      // Nav & Filter Counts
+      document.getElementById('navAllCount').textContent = counts.all;
+      document.getElementById('navNewCount').textContent = counts.new;
+      document.getElementById('navPrepCount').textContent = counts.preparing;
+      document.getElementById('navDoneCount').textContent = counts.completed;
+      document.getElementById('navCancelCount').textContent = counts.cancelled;
+
+      document.getElementById('pillAll').textContent = counts.all;
+      document.getElementById('pillNew').textContent = counts.new;
+      document.getElementById('pillPrep').textContent = counts.preparing;
+      document.getElementById('pillDone').textContent = counts.completed;
+      document.getElementById('pillCancel').textContent = counts.cancelled;
+
+      // Progress Bar
+      const totalSafe = counts.all || 1;
+      document.getElementById('barNew').style.width = `${(counts.new / totalSafe) * 100}%`;
+      document.getElementById('barPrep').style.width = `${(counts.preparing / totalSafe) * 100}%`;
+      document.getElementById('barDone').style.width = `${(counts.completed / totalSafe) * 100}%`;
+      document.getElementById('barCancel').style.width = `${(counts.cancelled / totalSafe) * 100}%`;
+
+      // Filter & Search
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = orders.filter(o => {
+        const matchesStatus = currentFilter === 'all' || o.status === currentFilter;
+        if (!matchesStatus) return false;
+        if (!q) return true;
+        const haystack = [
+          o.id, o.name, o.phone, o.address, formatItems(o.items), o.notes
+        ].join(' ').toLowerCase();
+        return haystack.includes(q);
+      });
+
+      const container = document.getElementById('ordersContainer');
+
+      if (filtered.length === 0) {
+        const isFiltered = orders.length > 0;
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
+              </svg>
+            </div>
+            <h3>${isFiltered ? 'Няма намерени поръчки' : 'Все още няма поръчки'}</h3>
+            <p>${isFiltered
+              ? 'Опитайте с друга дума за търсене или изчистете избрания филтър.'
+              : 'Когато клиент направи поръчка от сайта, тя ще се появи автоматично тук. Можете да добавите и тестова поръчка, за да разгледате панела.'
+            }</p>
+            ${isFiltered
+              ? `<button class="btn" id="resetFiltersBtn">Изчисти филтрите</button>`
+              : `<button class="btn btn-primary" id="emptyDemoBtn">+ Добави тестова поръчка</button>`
+            }
+          </div>
+        `;
+        const resetBtn = document.getElementById('resetFiltersBtn');
+        if (resetBtn) resetBtn.addEventListener('click', () => {
+          currentFilter = 'all';
+          searchQuery = '';
+          document.getElementById('searchInput').value = '';
+          syncFilterUI();
+          render();
+        });
+        const emptyDemoBtn = document.getElementById('emptyDemoBtn');
+        if (emptyDemoBtn) emptyDemoBtn.addEventListener('click', addDemoOrder);
+      } else if (currentView === 'table') {
+        const rows = filtered.map(o => {
+          const itemsStr = formatItems(o.items);
+          return `
+            <tr>
+              <td>
+                <span class="order-id tabular">${escapeHtml(o.id)}</span>
+                <span class="order-date tabular">${escapeHtml(o.date)}</span>
+              </td>
+              <td>
+                <div class="customer-cell">
+                  <div class="avatar" style="background:${getAvatarColor(o.name)}">${escapeHtml(getInitials(o.name))}</div>
+                  <div>
+                    <div class="customer-name">${escapeHtml(o.name || 'Анонимен')}</div>
+                    ${o.notes ? `<span class="customer-note-tag">● Има бележка</span>` : ''}
+                  </div>
+                </div>
+              </td>
+              <td>
+                <a class="contact-phone tabular" href="tel:${escapeHtml(o.phone || '')}">${escapeHtml(o.phone || '—')}</a>
+                <span class="contact-address" title="${escapeHtml(o.address || '')}">${escapeHtml(o.address || '—')}</span>
+              </td>
+              <td><div class="items-preview" title="${escapeHtml(itemsStr)}">${escapeHtml(itemsStr)}</div></td>
+              <td><span class="price-text tabular">${escapeHtml(formatOrderTotal(o.total, currency))}</span></td>
+              <td>${renderStatusSelect(o)}</td>
+              <td>
+                <div class="row-actions">
+                  <button class="action-btn" data-view-id="${escapeHtml(o.id)}" title="Виж детайли" aria-label="Виж детайли">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  </button>
+                  <button class="action-btn delete" data-delete-id="${escapeHtml(o.id)}" title="Изтрий поръчка" aria-label="Изтрий">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID / Време</th>
+                  <th>Клиент</th>
+                  <th>Контакт / Адрес</th>
+                  <th>Поръчка</th>
+                  <th>Сума</th>
+                  <th>Статус</th>
+                  <th style="text-align:right">Действия</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        const cards = filtered.map(o => {
+          const itemsStr = formatItems(o.items);
+          return `
+            <article class="order-card">
+              <div class="order-card-head">
+                <div>
+                  <span class="order-id tabular">${escapeHtml(o.id)}</span>
+                  <span class="order-date tabular">${escapeHtml(o.date)}</span>
+                </div>
+                ${renderStatusSelect(o)}
+              </div>
+
+              <div class="customer-cell">
+                <div class="avatar" style="background:${getAvatarColor(o.name)}">${escapeHtml(getInitials(o.name))}</div>
+                <div style="min-width:0">
+                  <div class="customer-name">${escapeHtml(o.name || 'Анонимен')}</div>
+                  <a class="contact-phone tabular" href="tel:${escapeHtml(o.phone || '')}">${escapeHtml(o.phone || '—')}</a>
+                </div>
+              </div>
+
+              <div class="contact-address" style="max-width:none; white-space:normal;">${escapeHtml(o.address || '—')}</div>
+              <div class="order-card-items">${escapeHtml(itemsStr)}</div>
+
+              <div class="order-card-foot">
+                <span class="price-text tabular">${escapeHtml(formatOrderTotal(o.total, currency))}</span>
+                <div class="row-actions">
+                  <button class="action-btn" data-view-id="${escapeHtml(o.id)}" title="Виж детайли">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  </button>
+                  <button class="action-btn delete" data-delete-id="${escapeHtml(o.id)}" title="Изтрий">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        container.innerHTML = `<div class="cards-grid">${cards}</div>`;
+      }
+
+      document.getElementById('lastUpdated').textContent =
+        `Последно обновяване: ${new Date().toLocaleTimeString('bg-BG', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+    }
+
+    function syncFilterUI() {
+      document.querySelectorAll('[data-filter]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === currentFilter);
+      });
+      document.querySelectorAll('[data-nav-filter]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.navFilter === currentFilter);
+      });
+    }
+
+    // Actions
+    function updateOrderStatus(id, newStatus) {
+      const orders = readOrders();
+      const target = orders.find(o => o.id === id);
+      if (!target) return;
+      target.status = newStatus;
+      saveOrders(orders);
+      render();
+      if (activeOrderId === id) openDrawer(id);
+      showToast(`Статусът на ${id} е сменен на „${STATUS_LABELS[newStatus]}“`);
+    }
+
+    function deleteOrder(id) {
+      const orders = readOrders().filter(o => o.id !== id);
+      saveOrders(orders);
+      if (activeOrderId === id) closeOverlays();
+      render();
+      showToast(`Поръчка ${id} беше изтрита`, 'warn');
+    }
+
+    function addDemoOrder() {
+      const demos = [
+        { name: 'Иван Петров', phone: '0888 123 456', address: 'ул. „Васил Левски“ 42, ап. 8', items: '2x Класик Чизбургер, 1x Картофки с чедър, 2x Кола 0.33л', total: '21.50 €', notes: 'Без кисели краставички на единия бургер.' },
+        { name: 'Мария Георгиева', phone: '0897 654 321', address: 'ж.к. Дружба бл. 15, вх. Б, ет. 4', items: '1x Пица Маргарита (40см), 1x Салата Цезар, 1x Лимонада', total: '18.90 €', notes: 'Звънецът не работи, обадете се при пристигане.' },
+        { name: 'Николай Димитров', phone: '0878 333 219', address: 'ул. „Дойран“ 118, офис 3', items: '3x Криспи Чикън Боул, 3x Вода 0.5л', total: '27.40 €', notes: '' },
+        { name: 'Елена Тодорова', phone: '0885 901 442', address: 'бул. „Шипка“ 19, ет. 2', items: '1x BBQ Бургер Меню, 1x Брауни с шоколад', total: '14.20 €', notes: 'Моля добавете кетчуп и салфетки.' }
+      ];
+      const pick = demos[Math.floor(Math.random() * demos.length)];
+      const newOrder = {
+        id: generateId(),
+        date: new Date().toLocaleString('bg-BG'),
+        status: 'new',
+        ...pick
+      };
+      const orders = readOrders();
+      orders.unshift(newOrder);
+      saveOrders(orders);
+      render();
+      showToast(`Добавена е тестова поръчка (${newOrder.id})`);
+    }
+
+    function exportCsv() {
+      const orders = readOrders();
+      if (orders.length === 0) {
+        showToast('Няма поръчки за експорт', 'warn');
+        return;
+      }
+      const escapeCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const header = ['ID', 'Дата', 'Клиент', 'Телефон', 'Адрес', 'Поръчка', 'Сума', 'Статус', 'Бележка'];
+      const lines = [
+        header.map(escapeCsv).join(';'),
+        ...orders.map(o => [
+          o.id, o.date, o.name, o.phone, o.address, formatItems(o.items), o.total, STATUS_LABELS[o.status] || o.status, o.notes || ''
+        ].map(escapeCsv).join(';'))
+      ];
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `foodpoint-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV файлът е изтеглен успешно');
+    }
+
+    // Drawer & Modal
+    function openDrawer(id) {
+      const orders = readOrders();
+      const order = orders.find(o => o.id === id);
+      if (!order) return;
+      activeOrderId = id;
+      const currency = detectCurrency(orders);
+
+      document.getElementById('drawerTitle').textContent = `Поръчка ${order.id}`;
+      document.getElementById('drawerDate').textContent = order.date;
+      document.getElementById('drawerBody').innerHTML = `
+        <div class="detail-box">
+          <h4>Статус на поръчката</h4>
+          ${renderStatusSelect(order)}
+        </div>
+
+        <div class="detail-box">
+          <h4>Информация за клиента</h4>
+          <div class="detail-row"><span>Име</span><span>${escapeHtml(order.name || '—')}</span></div>
+          <div class="detail-row"><span>Телефон</span><a href="tel:${escapeHtml(order.phone || '')}">${escapeHtml(order.phone || '—')}</a></div>
+          <div class="detail-row"><span>Адрес</span><span>${escapeHtml(order.address || '—')}</span></div>
+        </div>
+
+        <div class="detail-box">
+          <h4>Артикули</h4>
+          <div style="font-size:14px; line-height:1.55; color:var(--text-secondary)">${escapeHtml(formatItems(order.items))}</div>
+        </div>
+
+        ${order.notes ? `
+          <div class="detail-box">
+            <h4>Бележка от клиента</h4>
+            <div style="font-size:13.5px; line-height:1.5; color:var(--text)">${escapeHtml(order.notes)}</div>
+          </div>
+        ` : ''}
+
+        <div class="detail-total">
+          <span>Обща сума</span>
+          <strong class="tabular">${escapeHtml(formatOrderTotal(order.total, currency))}</strong>
+        </div>
+      `;
+
+      document.getElementById('overlay').classList.add('open');
+      document.getElementById('detailDrawer').classList.add('open');
+      document.getElementById('detailDrawer').setAttribute('aria-hidden', 'false');
+    }
+
+    function openConfirmModal(title, text, onConfirm) {
+      pendingConfirmAction = onConfirm;
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalText').textContent = text;
+      document.getElementById('overlay').classList.add('open');
+      document.getElementById('confirmModal').classList.add('open');
+    }
+
+    function closeOverlays() {
+      document.getElementById('overlay').classList.remove('open');
+      document.getElementById('detailDrawer').classList.remove('open');
+      document.getElementById('detailDrawer').setAttribute('aria-hidden', 'true');
+      document.getElementById('confirmModal').classList.remove('open');
+      activeOrderId = null;
+      pendingConfirmAction = null;
+    }
+
+    // Theme
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem(THEME_KEY, theme);
+      document.getElementById('themeIcon').innerHTML = theme === 'dark'
+        ? '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>'
+        : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    }
+
+    // Event Delegation
+    document.body.addEventListener('change', e => {
+      const sel = e.target.closest('[data-status-id]');
+      if (sel) updateOrderStatus(sel.dataset.statusId, sel.value);
+    });
+
+    document.body.addEventListener('click', e => {
+      const viewBtn = e.target.closest('[data-view-id]');
+      if (viewBtn) return openDrawer(viewBtn.dataset.viewId);
+
+      const delBtn = e.target.closest('[data-delete-id]');
+      if (delBtn) {
+        const id = delBtn.dataset.deleteId;
+        return openConfirmModal('Изтриване на поръчка', `Сигурни ли сте, че искате да изтриете поръчка ${id}?`, () => deleteOrder(id));
+      }
+
+      const pill = e.target.closest('[data-filter]');
+      if (pill) {
+        currentFilter = pill.dataset.filter;
+        syncFilterUI();
+        render();
+      }
+
+      const navFilter = e.target.closest('[data-nav-filter]');
+      if (navFilter) {
+        currentFilter = navFilter.dataset.navFilter;
+        syncFilterUI();
+        render();
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebarBackdrop').classList.remove('open');
+      }
+    });
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    document.getElementById('viewTableBtn').addEventListener('click', () => {
+      currentView = 'table';
+      document.getElementById('viewTableBtn').classList.add('active');
+      document.getElementById('viewCardBtn').classList.remove('active');
+      render();
+    });
+
+    document.getElementById('viewCardBtn').addEventListener('click', () => {
+      currentView = 'cards';
+      document.getElementById('viewCardBtn').classList.add('active');
+      document.getElementById('viewTableBtn').classList.remove('active');
+      render();
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', e => {
+      const icon = e.currentTarget.querySelector('svg');
+      icon.classList.remove('spin');
+      void icon.offsetWidth;
+      icon.classList.add('spin');
+      render();
+      showToast('Списъкът е обновен');
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', exportCsv);
+    document.getElementById('addDemoBtn').addEventListener('click', addDemoOrder);
+
+    document.getElementById('clearAllBtn').addEventListener('click', () => {
+      if (readOrders().length === 0) return showToast('Няма поръчки за изчистване', 'warn');
+      openConfirmModal('Изчистване на всички поръчки', 'Това ще премахне всички запазени поръчки от браузъра. Действието не може да бъде отменено.', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        render();
+        showToast('Всички поръчки са изчистени', 'error');
+      });
+    });
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+    });
+
+    document.getElementById('overlay').addEventListener('click', closeOverlays);
+    document.getElementById('closeDrawerBtn').addEventListener('click', closeOverlays);
+    document.getElementById('modalCancelBtn').addEventListener('click', closeOverlays);
+    document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+      if (pendingConfirmAction) pendingConfirmAction();
+      closeOverlays();
+    });
+
+    document.getElementById('drawerDeleteBtn').addEventListener('click', () => {
+      if (!activeOrderId) return;
+      const id = activeOrderId;
+      document.getElementById('detailDrawer').classList.remove('open');
+      openConfirmModal('Изтриване на поръчка', `Сигурни ли сте, че искате да изтриете поръчка ${id}?`, () => deleteOrder(id));
+    });
+
+    document.getElementById('printReceiptBtn').addEventListener('click', () => window.print());
+
+    document.getElementById('menuToggle').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.add('open');
+      document.getElementById('sidebarBackdrop').classList.add('open');
+    });
+
+    document.getElementById('sidebarBackdrop').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebarBackdrop').classList.remove('open');
+    });
+
+    // Live sync across browser tabs
+    window.addEventListener('storage', e => {
+      if (e.key === STORAGE_KEY) {
+        render();
+        showToast('Пристигна нова промяна в поръчките!');
+      }
+    });
+
+    // Init
+    applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+    render();
+  </script>
+</body>
+</html>
